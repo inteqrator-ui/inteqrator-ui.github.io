@@ -1,6 +1,8 @@
 (function () {
   const TELEGRAM_BOT_TOKEN = "8802396477:AAHbfExY7r3EAj0VvFtGNG48CZCN9NGySkA";
   const TELEGRAM_CHAT_ID = "7249074458";
+  // Поправка для старта с №1. Если первая заявка получит номер 6, впиши сюда 5.
+  const LEAD_OFFSET = 0;
 
   let lastSent = 0;
 
@@ -43,20 +45,36 @@
       return;
     }
 
-    const message = `🔔 Новая заявка с сайта Prime-Fin:\n\n${text}`;
+    const rawMessage = `🔔 Новая заявка с сайта Prime-Fin:\n\n${text}`;
 
     fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         chat_id: TELEGRAM_CHAT_ID,
-        text: message
+        text: rawMessage
       })
     })
       .then((res) => res.json())
       .then((data) => {
         if (data.ok) {
-          alert("Спасибо! Ваша заявка отправлена. Мы скоро свяжемся с вами.");
+          const msgId = data.result.message_id;
+          const leadNumber = Math.max(1, msgId - LEAD_OFFSET);
+          const numberedMessage = `🔔 Заявка №${leadNumber} с сайта Prime-Fin:\n\n${text}`;
+
+          // Дописываем номер в отправленное сообщение
+          fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/editMessageText`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              chat_id: TELEGRAM_CHAT_ID,
+              message_id: msgId,
+              text: numberedMessage
+            })
+          });
+
+          alert(`Спасибо! Ваша заявка №${leadNumber} отправлена. Мы скоро свяжемся с вами.`);
+
           const form = container.closest ? container.closest("form") : null;
           if (form) form.reset();
         } else {
