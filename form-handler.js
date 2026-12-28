@@ -1,10 +1,16 @@
 (function () {
   const TELEGRAM_BOT_TOKEN = "8802396477:AAHbfExY7r3EAj0VvFtGNG48CZCN9NGySkA";
   const TELEGRAM_CHAT_ID = "7249074458";
-  const METRIKA_ID = 116113966;
+  const METRIKA_ID = 110113966;
   const LEAD_OFFSET = 0;
 
   let lastSent = 0;
+
+  function reachGoal(goalName) {
+    if (typeof ym === "function") {
+      ym(METRIKA_ID, "reachGoal", goalName);
+    }
+  }
 
   function getFieldLabel(el) {
     if (el.labels && el.labels.length) return el.labels[0].innerText.trim();
@@ -72,10 +78,8 @@
             })
           });
 
-          // Отправляем цель в Яндекс Метрику
-          if (typeof ym === "function") {
-            ym(METRIKA_ID, "reachGoal", "lead_form");
-          }
+          // Цель Метрики: отправка анкеты
+          reachGoal("form_submit");
 
           alert("Мы приняли вашу заявку! Благодарим за обращение. В течение 24 часов с вами свяжется менеджер команды.");
 
@@ -90,6 +94,7 @@
       });
   }
 
+  // Перехват отправки формы
   document.addEventListener(
     "submit",
     function (e) {
@@ -102,19 +107,28 @@
     true
   );
 
+  // Перехват кнопки отправки + клики по WhatsApp и Max для целей Метрики
   document.addEventListener(
     "click",
     function (e) {
-      // Цель при клике на любую ссылку WhatsApp
-      const waLink = e.target.closest("a[href*='wa.me'], a[href*='whatsapp']");
-      if (waLink && typeof ym === "function") {
-        ym(METRIKA_ID, "reachGoal", "wa_click");
-      }
-
       const btn = e.target.closest("button, a, input[type='submit'], input[type='button']");
       if (!btn) return;
 
+      const href = (btn.getAttribute("href") || "").toLowerCase();
       const btnText = (btn.innerText || btn.value || "").toLowerCase();
+
+      // Цель: клик по WhatsApp
+      if (href.includes("wa.me") || href.includes("whatsapp") || btnText.includes("whatsapp")) {
+        reachGoal("wa_click");
+        return;
+      }
+
+      // Цель: клик по Max
+      if (href.includes("max.ru") || btnText.includes("max") || btnText.includes("макс")) {
+        reachGoal("max_click");
+        return;
+      }
+
       const isSendBtn =
         btnText.includes("отправить анкету") ||
         btnText.includes("отправить заявку") ||
