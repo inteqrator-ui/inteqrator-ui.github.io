@@ -1,7 +1,7 @@
 (function () {
   const TELEGRAM_BOT_TOKEN = "8802396477:AAHbfExY7r3EAj0VvFtGNG48CZCN9NGySkA";
   const TELEGRAM_CHAT_ID = "7249074458";
-  // Поправка для старта с №1. Если первая заявка получила номер 5, впиши сюда 4.
+  const METRIKA_ID = 116113966;
   const LEAD_OFFSET = 0;
 
   let lastSent = 0;
@@ -62,7 +62,6 @@
           const leadNumber = Math.max(1, msgId - LEAD_OFFSET);
           const numberedMessage = `🔔 Заявка №${leadNumber} с сайта Prime-Fin:\n\n${text}`;
 
-          // Дописываем номер заявки в сообщение Telegram
           fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/editMessageText`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -73,7 +72,11 @@
             })
           });
 
-          // Сообщение для клиента на сайте (без номера заявки)
+          // Отправляем цель в Яндекс Метрику
+          if (typeof ym === "function") {
+            ym(METRIKA_ID, "reachGoal", "lead_form");
+          }
+
           alert("Мы приняли вашу заявку! Благодарим за обращение. В течение 24 часов с вами свяжется менеджер команды.");
 
           const form = container.closest ? container.closest("form") : null;
@@ -102,6 +105,12 @@
   document.addEventListener(
     "click",
     function (e) {
+      // Цель при клике на любую ссылку WhatsApp
+      const waLink = e.target.closest("a[href*='wa.me'], a[href*='whatsapp']");
+      if (waLink && typeof ym === "function") {
+        ym(METRIKA_ID, "reachGoal", "wa_click");
+      }
+
       const btn = e.target.closest("button, a, input[type='submit'], input[type='button']");
       if (!btn) return;
 
