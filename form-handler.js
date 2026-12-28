@@ -1,7 +1,7 @@
 (function () {
   const TELEGRAM_BOT_TOKEN = "8802396477:AAHbfExY7r3EAj0VvFtGNG48CZCN9NGySkA";
   const TELEGRAM_CHAT_ID = "7249074458";
-  // Поправка для старта с №1. Если первая заявка получит номер 6, впиши сюда 5.
+  // Поправка для старта с №1. Если первая заявка получила номер 5, впиши сюда 4.
   const LEAD_OFFSET = 0;
 
   let lastSent = 0;
@@ -62,7 +62,7 @@
           const leadNumber = Math.max(1, msgId - LEAD_OFFSET);
           const numberedMessage = `🔔 Заявка №${leadNumber} с сайта Prime-Fin:\n\n${text}`;
 
-          // Дописываем номер в отправленное сообщение
+          // Дописываем номер заявки в сообщение Telegram
           fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/editMessageText`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -73,7 +73,8 @@
             })
           });
 
-          alert(`Спасибо! Ваша заявка №${leadNumber} отправлена. Мы скоро свяжемся с вами.`);
+          // Сообщение для клиента на сайте (без номера заявки)
+          alert("Мы приняли вашу заявку! Благодарим за обращение. В течение 24 часов с вами свяжется менеджер команды.");
 
           const form = container.closest ? container.closest("form") : null;
           if (form) form.reset();
